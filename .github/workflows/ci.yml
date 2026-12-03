@@ -1,0 +1,29 @@
+name: static-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run repository release checks
+        run: python tests/static_checks.py
+      - name: Check shell script syntax
+        run: find scripts -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: Check for forbidden runtime artifacts
+        run: |
+          ! git ls-files | grep -E '\.(safetensors|ckpt|glb|stl|png|jpe?g|webp)$'
+          ! git ls-files | grep -E '(^|/)(jobs\.json|uploads|outputs|logs|models|cann|packages)(/|$)'

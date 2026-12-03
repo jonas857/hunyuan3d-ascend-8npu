@@ -1,0 +1,19 @@
+[Unit]
+Description=Hunyuan3D Multiview Workbench WebUI (port %i)
+After=network-online.target hunyuan3d.service
+
+[Service]
+Type=simple
+WorkingDirectory=__BASE__/webui
+Environment=PYTHONUNBUFFERED=1
+Environment=HUNYUAN3D_HOME=__BASE__
+Environment=HUNYUAN3D_ROUTER_URL=http://127.0.0.1:18080
+Environment=WEBUI_PORT=%i
+ExecStart=__BASE__/venv/bin/python __BASE__/webui/server.py
+Restart=always
+RestartSec=5
+StandardOutput=append:__BASE__/logs/webui-%i.log
+StandardError=append:__BASE__/logs/webui-%i.log
+
+[Install]
+WantedBy=multi-user.target

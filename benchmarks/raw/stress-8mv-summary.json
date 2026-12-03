@@ -1,0 +1,671 @@
+{
+  "timestamp": "2026-12-03T09:40:01.633899+00:00",
+  "steps": 100,
+  "requests": 8,
+  "successes": 8,
+  "failures": [],
+  "wall_seconds": 157.253,
+  "throughput_models_per_hour": 183.14,
+  "max_observed_busy_workers": 8,
+  "unique_workers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "unique_npus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "all_eight_cards_used": true,
+  "results": [
+    {
+      "request": 1,
+      "wall_seconds": 157.251,
+      "report": {
+        "asset_id": "9c72f2d23c4e4af7b42fbbaa82c5c188",
+        "worker_id": 6,
+        "npu_id": 5,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 21453.5,
+        "sha256": "19eea7cbab0f02dadab451fbfac6b85eca87e401be801ec15b7c026530fbc88f",
+        "glb_url": "/assets/worker-6/9c72f2d23c4e4af7b42fbbaa82c5c188.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-6/9c72f2d23c4e4af7b42fbbaa82c5c188.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83001,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 57.104,
+        "vae_seconds": 23.49,
+        "shape_call_seconds": 85.95,
+        "texgen_seconds": 50.852,
+        "elapsed_seconds": 154.809,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3602872,
+        "sha256": "19eea7cbab0f02dadab451fbfac6b85eca87e401be801ec15b7c026530fbc88f",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 2,
+      "wall_seconds": 155.519,
+      "report": {
+        "asset_id": "9e8f79ded5454c5bb6340beaedd3b169",
+        "worker_id": 7,
+        "npu_id": 6,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 21972.4,
+        "sha256": "0a336783ab2a57f72028414e321b1dde74dea248e7d3bb3338a20a4dad986c09",
+        "glb_url": "/assets/worker-7/9e8f79ded5454c5bb6340beaedd3b169.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-7/9e8f79ded5454c5bb6340beaedd3b169.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83002,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 57.161,
+        "vae_seconds": 23.58,
+        "shape_call_seconds": 85.964,
+        "texgen_seconds": 49.045,
+        "elapsed_seconds": 153.111,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3535840,
+        "sha256": "0a336783ab2a57f72028414e321b1dde74dea248e7d3bb3338a20a4dad986c09",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 3,
+      "wall_seconds": 156.239,
+      "report": {
+        "asset_id": "9d49a2cbb6fd4c20a33bae4a575edd21",
+        "worker_id": 8,
+        "npu_id": 7,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 22326.5,
+        "sha256": "9ce830b68ee6a26af2ee191c83daf2adae5cfbcff7e0a93bed3e2333a94c4e63",
+        "glb_url": "/assets/worker-8/9d49a2cbb6fd4c20a33bae4a575edd21.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-8/9d49a2cbb6fd4c20a33bae4a575edd21.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83003,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 57.167,
+        "vae_seconds": 23.479,
+        "shape_call_seconds": 86.099,
+        "texgen_seconds": 48.999,
+        "elapsed_seconds": 153.516,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3521648,
+        "sha256": "9ce830b68ee6a26af2ee191c83daf2adae5cfbcff7e0a93bed3e2333a94c4e63",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 4,
+      "wall_seconds": 154.118,
+      "report": {
+        "asset_id": "db6cbcd465cf4d91a4e3a3674b7b7906",
+        "worker_id": 2,
+        "npu_id": 1,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 21540.4,
+        "sha256": "443e650768759caea1fc4918a154b792c8927556e568beadf27ad07cf6b8cae6",
+        "glb_url": "/assets/worker-2/db6cbcd465cf4d91a4e3a3674b7b7906.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-2/db6cbcd465cf4d91a4e3a3674b7b7906.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83004,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 55.447,
+        "vae_seconds": 23.513,
+        "shape_call_seconds": 83.624,
+        "texgen_seconds": 49.582,
+        "elapsed_seconds": 151.38,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3674260,
+        "sha256": "443e650768759caea1fc4918a154b792c8927556e568beadf27ad07cf6b8cae6",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 5,
+      "wall_seconds": 153.305,
+      "report": {
+        "asset_id": "9b9c0462b3864c98b68f5c57a986c8bc",
+        "worker_id": 1,
+        "npu_id": 0,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 22805.5,
+        "sha256": "c23ecde959255198b4f3a07139d24a732c4e5f035006aee971cefc28f8964c7c",
+        "glb_url": "/assets/worker-1/9b9c0462b3864c98b68f5c57a986c8bc.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-1/9b9c0462b3864c98b68f5c57a986c8bc.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83005,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 55.59,
+        "vae_seconds": 23.593,
+        "shape_call_seconds": 83.867,
+        "texgen_seconds": 48.847,
+        "elapsed_seconds": 150.589,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3576344,
+        "sha256": "c23ecde959255198b4f3a07139d24a732c4e5f035006aee971cefc28f8964c7c",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 6,
+      "wall_seconds": 152.813,
+      "report": {
+        "asset_id": "e2ee4aa737974fbab83e4b56f48249ba",
+        "worker_id": 3,
+        "npu_id": 2,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 22342.9,
+        "sha256": "c284653a7ff6067137d14e30a96702947b350bb603b1b07f65391a5ad4f6e127",
+        "glb_url": "/assets/worker-3/e2ee4aa737974fbab83e4b56f48249ba.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-3/e2ee4aa737974fbab83e4b56f48249ba.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83006,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 55.278,
+        "vae_seconds": 23.502,
+        "shape_call_seconds": 84.085,
+        "texgen_seconds": 48.715,
+        "elapsed_seconds": 150.034,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3393152,
+        "sha256": "c284653a7ff6067137d14e30a96702947b350bb603b1b07f65391a5ad4f6e127",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 7,
+      "wall_seconds": 151.537,
+      "report": {
+        "asset_id": "d40cfc03860a4c479e03620201a6cc04",
+        "worker_id": 4,
+        "npu_id": 3,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 22771.4,
+        "sha256": "f2ba0ceca0e3b7c1432103f8f180192c5af9f94dadd9f2da329795d7fe6dd0a2",
+        "glb_url": "/assets/worker-4/d40cfc03860a4c479e03620201a6cc04.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-4/d40cfc03860a4c479e03620201a6cc04.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83007,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 55.491,
+        "vae_seconds": 23.548,
+        "shape_call_seconds": 84.203,
+        "texgen_seconds": 48.628,
+        "elapsed_seconds": 148.994,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3663164,
+        "sha256": "f2ba0ceca0e3b7c1432103f8f180192c5af9f94dadd9f2da329795d7fe6dd0a2",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    },
+    {
+      "request": 8,
+      "wall_seconds": 152.839,
+      "report": {
+        "asset_id": "b99f23686c2a4a6297f12b1f9a3cce7e",
+        "worker_id": 5,
+        "npu_id": 4,
+        "role": "any",
+        "triangles": 20000,
+        "npu_max_memory_allocated_mb": 22774.3,
+        "sha256": "7356ef6f93d05863318dc2db41cb0782b89b0eaee68d87dd72a481791207e414",
+        "glb_url": "/assets/worker-5/b99f23686c2a4a6297f12b1f9a3cce7e.glb",
+        "output_path": "/data0/hunyuan3d-ascend/outputs/service/worker-5/b99f23686c2a4a6297f12b1f9a3cce7e.glb",
+        "mode": "multiview",
+        "views": [
+          "front",
+          "left",
+          "back"
+        ],
+        "seed": 83008,
+        "steps": 100,
+        "face_count": 20000,
+        "dit_seconds": 55.48,
+        "vae_seconds": 23.503,
+        "shape_call_seconds": 84.044,
+        "texgen_seconds": 48.604,
+        "elapsed_seconds": 149.741,
+        "queue_wait_seconds": 0.0,
+        "max_concurrency": 8
+      },
+      "download": {
+        "valid": true,
+        "bytes": 3581044,
+        "sha256": "7356ef6f93d05863318dc2db41cb0782b89b0eaee68d87dd72a481791207e414",
+        "triangles": 20000,
+        "has_position": true,
+        "has_uv": true,
+        "materials": 1,
+        "images": 1,
+        "embedded_images": 1
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0.058,
+      "busy": 0,
+      "pending": 0,
+      "ready": 8
+    },
+    {
+      "t": 3.102,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 6.145,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 9.237,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 12.32,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 15.373,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 18.406,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 21.437,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 24.467,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 27.497,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 30.527,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 33.556,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 36.584,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 39.612,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 42.641,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 45.668,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 48.697,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 51.727,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 54.758,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 57.787,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 60.817,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 63.844,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 66.874,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 69.904,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 72.932,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 75.962,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 78.993,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 82.024,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 85.052,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 88.081,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 91.112,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 94.142,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 98.41,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 104.132,
+      "busy": 6,
+      "pending": 8,
+      "ready": 6
+    },
+    {
+      "t": 108.478,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 111.507,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 114.535,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 117.569,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 120.596,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 123.626,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 126.652,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 129.683,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 132.717,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 135.75,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 138.796,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 141.875,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 144.96,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 147.99,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 151.515,
+      "busy": 8,
+      "pending": 8,
+      "ready": 8
+    },
+    {
+      "t": 154.543,
+      "busy": 3,
+      "pending": 3,
+      "ready": 8
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime-only upstreams, drivers and weights
+src/
+cann/
+packages/
+models/
+
+# Runtime state and generated assets
+logs/
+outputs/
+tmp/
+inputs/
+webui/jobs.json
+webui/jobs.tmp
+webui/uploads/
+webui/thumbs/
+
+# Optional user examples; documentation stays tracked
+examples/*.png
+examples/*.jpg
+examples/*.jpeg
+examples/*.webp
+webui/static/samples/*.png
+webui/static/samples/*.jpg
+webui/static/samples/*.jpeg
+webui/static/samples/*.webp
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+*.orig
+
+# Release packaging
+*.zip
+*.tar
+*.tar.gz

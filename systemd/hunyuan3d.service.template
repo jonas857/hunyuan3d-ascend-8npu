@@ -1,0 +1,29 @@
+[Unit]
+Description=Hunyuan3D 2.0 8-NPU Dual-Capability Image-to-3D Service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__BASE__
+Environment=HOME=/root
+Environment=USER=root
+Environment=LOGNAME=root
+Environment=PYTHONUNBUFFERED=1
+Environment=HUNYUAN3D_HOME=__BASE__
+Environment=ROUTER_PORT=18080
+Environment=TOTAL_WORKERS=8
+Environment=DUAL_ROLE=1
+Environment=MV_WORKERS=2
+Environment=STARTUP_DEADLINE=1800
+ExecStart=/bin/bash -c 'source __BASE__/cann/ascend-toolkit/set_env.sh >/dev/null 2>&1; source __BASE__/src/cann-recipes-embodied-ai/3d_vision/Hunyuan3D/set_env.sh >/dev/null 2>&1; exec __BASE__/venv/bin/python __BASE__/service/supervisor.py'
+Restart=always
+RestartSec=15
+TimeoutStartSec=1800
+TimeoutStopSec=180
+KillMode=control-group
+StandardOutput=append:__BASE__/logs/systemd.log
+StandardError=append:__BASE__/logs/systemd.log
+
+[Install]
+WantedBy=multi-user.target
