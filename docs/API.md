@@ -141,7 +141,7 @@ GET /api/jobs/{job_id}
 
 状态包括 `queued`、`running`、`done`、`failed`。后端暂时不可用时，WebUI 会对部分瞬时错误自动重试。
 
-多个 WebUI 实例通过 `jobs.json` 共享状态。当前版本使用 `updated_at` 比较记录新旧，并通过跨进程文件锁和原子替换防止旧状态覆盖终态。若历史版本出现任务已完成但仍显示排队，可用 `tools/reconcile_jobs.py` 按 seed 校验 Worker 产物并恢复，详见故障排查文档。
+多个 WebUI 实例通过 `jobs.json` 共享状态。当前版本使用 `updated_at` 比较记录新旧，并通过跨进程文件锁和原子替换防止旧状态覆盖终态。轮询任务或下载模型时还会自动核对 Worker 产物，跨 WebUI 重启后才完成的任务可自动恢复为 `done`。若历史版本出现任务已完成但仍显示排队，也可用 `tools/reconcile_jobs.py` 按 seed 校验 Worker 产物并批量恢复，详见故障排查文档。
 
 ### 下载模型
 

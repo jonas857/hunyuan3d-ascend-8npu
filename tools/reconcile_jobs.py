@@ -33,7 +33,9 @@ def main(apply):
             if job.get('status') not in ('queued', 'running'):
                 continue
             seed = job.get('seed')
-            matches = by_seed.get(seed, [])
+            created = float(job.get('created_at') or 0)
+            matches = [item for item in by_seed.get(seed, [])
+                       if item[0].stat().st_mtime + 1 >= created]
             if len(matches) != 1:
                 unresolved.append({'id': job.get('id'), 'seed': seed, 'matches': len(matches)})
                 continue

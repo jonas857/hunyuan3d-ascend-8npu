@@ -32,6 +32,8 @@ UPLOADS = WEBUI / 'uploads'
 THUMBS = WEBUI / 'thumbs'
 JOBS_FILE = WEBUI / 'jobs.json'
 JOBS_LOCK_FILE = WEBUI / 'jobs.lock'
+OUTPUT_ROOT = BASE / 'outputs' / 'service'
+REPORT_INDEX_TTL = 10
 LEGACY_STALE_SECONDS = 1800
 ROUTER = os.environ.get('HUNYUAN3D_ROUTER_URL', 'http://127.0.0.1:18080')
 ALLOWED_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.bmp'}
@@ -46,6 +48,8 @@ app = FastAPI(title='Hunyuan3D Kids Workbench', version='1.0')
 client = None
 jobs = {}
 save_lock = asyncio.Lock()
+report_index_started = 0.0
+report_index_by_seed = {}
 
 
 def _job_version(job):
@@ -186,6 +190,57 @@ def ensure_stl(glb_path):
     finally:
         tmp_path.unlink(missing_ok=True)
     return stl_path
+
+
+def _output_reports():
+    global report_index_started, report_index_by_seed
+    now = time.monotonic()
+    if now - report_index_started < REPORT_INDEX_TTL:
+        return report_index_by_seed
+    index = {}
+    for path in OUTPUT_ROOT.glob('worker-*/*.json'):
+        try:
+            report = json.loads(path.read_text(encoding='utf-8'))
+            seed = report.get('seed')
+            if seed is not None:
+                index.setdefault(seed, []).append((path.stat().st_mtime, path, report))
+        except (OSError, ValueError, TypeError):
+            continue
+    report_index_by_seed = index
+    report_index_started = now
+    return report_index_by_seed
+
+
+async def reconcile_job_from_outputs(job):
+    """Heal jobs whose original WebUI task disappeared before the worker finished."""
+    if job.get('status') not in ('queued', 'running'):
+        return False
+    created = float(job.get('created_at') or 0)
+    matches = [item for item in _output_reports().get(job.get('seed'), [])
+               if item[0] + 1 >= created]
+    if len(matches) != 1:
+        return False
+    finished, report_path, report = matches[0]
+    glb_path = Path(report.get('output_path') or '')
+    if not glb_path.is_file():
+        return False
+    import hashlib
+    digest = hashlib.sha256(glb_path.read_bytes()).hexdigest()
+    if digest != report.get('sha256'):
+        return False
+    job.update({
+        'status': 'done',
+        'finished_at': finished,
+        'updated_at': time.time(),
+        'glb_path': str(glb_path),
+        'triangles': report.get('triangles'),
+        'elapsed_seconds': report.get('elapsed_seconds'),
+        'worker_id': report.get('worker_id'),
+        'sha256': digest,
+    })
+    job.pop('retrying', None)
+    await save_jobs()
+    return True
 
 
 def upload_path_for(job, view='front'):
@@ -352,6 +407,7 @@ async def get_job(job_id: str):
     job = jobs.get(job_id)
     if not job:
         raise HTTPException(status_code=404, detail='任务不存在')
+    await reconcile_job_from_outputs(job)
     return public_job(job)
 
 
@@ -375,6 +431,8 @@ async def save_thumbnail(job_id: str, file: UploadFile = File(...)):
 async def get_model(job_id: str):
     sync_jobs_from_disk()
     job = jobs.get(job_id)
+    if job:
+        await reconcile_job_from_outputs(job)
     if not job or job.get('status') != 'done':
         raise HTTPException(status_code=404, detail='模型不存在')
     path = Path(job.get('glb_path') or '')
@@ -388,6 +446,8 @@ async def get_model(job_id: str):
 async def get_model_stl(job_id: str):
     sync_jobs_from_disk()
     job = jobs.get(job_id)
+    if job:
+        await reconcile_job_from_outputs(job)
     if not job or job.get('status') != 'done':
         raise HTTPException(status_code=404, detail='模型不存在')
     glb_path = Path(job.get('glb_path') or '')

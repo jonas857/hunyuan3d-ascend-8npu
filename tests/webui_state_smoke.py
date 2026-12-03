@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Regression test for multi-process WebUI job-state persistence."""
 import asyncio
 import importlib.util
 import json
 import os
+import sys
 import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE_PATH = ROOT / 'webui' / 'server.py'
+MODULE_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'webui' / 'server.py'
 BASE = Path(tempfile.mkdtemp(prefix='webui-state-fix-'))
 os.environ['HUNYUAN3D_HOME'] = str(BASE)
 
@@ -46,7 +46,7 @@ async def main():
     disk = json.loads((BASE / 'webui/jobs.json').read_text(encoding='utf-8'))
     assert disk[0]['status'] == 'done', f"done was overwritten: {disk[0]['status']}"
 
-    # An older local record must not replace a newer terminal disk state.
+    # An older local record must not replace the newer terminal disk state.
     module.jobs[job_id]['status'] = 'queued'
     module.jobs[job_id]['updated_at'] = now
     module.sync_jobs_from_disk()
@@ -66,8 +66,35 @@ async def main():
     by_id = {job['id']: job for job in disk}
     assert by_id[job_id]['status'] == 'done'
     assert by_id[other_id]['status'] == 'queued'
-    print(f'WEBUI_STATE_SMOKE_OK jobs={BASE / "webui/jobs.json"}')
+
+    # A completed worker report heals a job left queued by a WebUI restart.
+    import hashlib
+    import trimesh
+    recover_id = 'recover-after-restart'
+    report_dir = BASE / 'outputs/service/worker-1'
+    report_dir.mkdir(parents=True, exist_ok=True)
+    glb_path = report_dir / 'recovered.glb'
+    trimesh.creation.box().export(str(glb_path))
+    digest = hashlib.sha256(glb_path.read_bytes()).hexdigest()
+    report = {
+        'seed': 999, 'asset_id': 'recovered', 'output_path': str(glb_path),
+        'sha256': digest, 'triangles': 12, 'elapsed_seconds': 1.0,
+        'worker_id': 1, 'npu_id': 0,
+    }
+    (report_dir / 'recovered.json').write_text(json.dumps(report), encoding='utf-8')
+    module.jobs[recover_id] = {
+        'id': recover_id, 'status': 'queued', 'created_at': time.time() - 1,
+        'updated_at': time.time() - 1, 'seed': 999,
+    }
+    module.report_index_started = 0.0
+    assert await module.reconcile_job_from_outputs(module.jobs[recover_id])
+    assert module.jobs[recover_id]['status'] == 'done'
+    module.jobs['future-job'] = {
+        'id': 'future-job', 'status': 'queued', 'created_at': time.time() + 60,
+        'updated_at': time.time(), 'seed': 999,
+    }
+    assert not await module.reconcile_job_from_outputs(module.jobs['future-job'])
+    print(f'STATE_FIX_OK {MODULE_PATH} jobs={BASE / "webui/jobs.json"}')
 
 
-if __name__ == '__main__':
-    asyncio.run(main())
+asyncio.run(main())
