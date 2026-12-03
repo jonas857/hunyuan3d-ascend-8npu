@@ -13,6 +13,7 @@ find scripts -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n
 
 ```bash
 python tests/runtime_smoke.py
+python tests/webui_state_smoke.py
 ```
 
 ## 数据和隐私

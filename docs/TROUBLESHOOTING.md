@@ -89,6 +89,30 @@ WebUI 进程存在并不代表模型就绪。应同时检查 Router、8 个 Work
 
 这是模型网格质量问题，不是 STL 转换问题。STL 仅保存三角面，不修复开放边或非流形结构。请在 Blender、MeshLab 或切片软件中检查并修复。
 
+## WebUI 一直显示 queued/running，但 Router 已空闲
+
+先按 seed 检查 Worker 是否已经产出，不要立即重新生成：
+
+```bash
+HUNYUAN3D_HOME=/opt/hunyuan3d-ascend-8npu \
+  /opt/hunyuan3d-ascend-8npu/venv/bin/python \
+  /opt/hunyuan3d-ascend-8npu/tools/reconcile_jobs.py
+```
+
+该命令默认 dry-run，只列出可以恢复的任务。确认后：
+
+```bash
+sudo systemctl stop webui-workbench@3094 webui-workbench@8110 webui-workbench@9011
+HUNYUAN3D_HOME=/opt/hunyuan3d-ascend-8npu \
+  /opt/hunyuan3d-ascend-8npu/venv/bin/python \
+  /opt/hunyuan3d-ascend-8npu/tools/reconcile_jobs.py --apply
+sudo systemctl start webui-workbench@3094 webui-workbench@8110 webui-workbench@9011
+```
+
+恢复脚本只接受唯一 seed 匹配且 GLB/SHA256 均有效的记录，匹配不到的任务保持原状。执行前会备份 `jobs.json`。
+
+当前版本使用 `updated_at` 合并任务状态、跨进程文件锁和唯一临时文件原子替换，避免旧 `queued` 覆盖新的 `running/done`。若只有旧版本出现此问题，请先升级 WebUI 代码。
+
 ## 重启缓慢或残留 Worker
 
 CANN/TBE 可能产生较多子进程。检查：

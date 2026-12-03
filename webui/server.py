@@ -11,7 +11,13 @@ import json
 import os
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Linux production uses fcntl
+    fcntl = None
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -25,6 +31,8 @@ STATIC = WEBUI / 'static'
 UPLOADS = WEBUI / 'uploads'
 THUMBS = WEBUI / 'thumbs'
 JOBS_FILE = WEBUI / 'jobs.json'
+JOBS_LOCK_FILE = WEBUI / 'jobs.lock'
+LEGACY_STALE_SECONDS = 1800
 ROUTER = os.environ.get('HUNYUAN3D_ROUTER_URL', 'http://127.0.0.1:18080')
 ALLOWED_EXT = {'.png', '.jpg', '.jpeg', '.webp', '.bmp'}
 VIEW_KEYS = ('front', 'left', 'back', 'right')
@@ -40,19 +48,54 @@ jobs = {}
 save_lock = asyncio.Lock()
 
 
+def _job_version(job):
+    return float(job.get('updated_at') or job.get('finished_at') or
+                 job.get('started_at') or job.get('created_at') or 0)
+
+
+def _touch(job):
+    job['updated_at'] = time.time()
+
+
+def _merge_job(job_id, incoming):
+    """Merge by revision without replacing a live object held by run_job."""
+    current = jobs.get(job_id)
+    if current is None:
+        jobs[job_id] = incoming
+        return
+    # A local update always wins ties with the disk record it came from.
+    if _job_version(incoming) > _job_version(current):
+        current.clear()
+        current.update(incoming)
+
+
+def _owner_alive(job):
+    pid = job.get('owner_pid')
+    if not pid:
+        return False
+    try:
+        return b'webui/server.py' in Path(f'/proc/{pid}/cmdline').read_bytes()
+    except (FileNotFoundError, ProcessLookupError, PermissionError, OSError):
+        return False
+
+
 def load_jobs():
     global jobs
-    if JOBS_FILE.is_file():
-        try:
-            data = json.loads(JOBS_FILE.read_text(encoding='utf-8'))
-            jobs = {j['id']: j for j in data if isinstance(j, dict) and 'id' in j}
-        except Exception:
-            jobs = {}
-    # jobs interrupted by a restart can never finish client-side; mark them
+    jobs = _read_jobs_file()
+    now = time.time()
     for job in jobs.values():
-        if job.get('status') in ('queued', 'running'):
+        if job.get('status') not in ('queued', 'running'):
+            continue
+        if job.get('owner_pid'):
+            interrupted = not _owner_alive(job)
+        else:
+            # Legacy records have no owner; only expire genuinely old entries.
+            interrupted = now - _job_version(job) > LEGACY_STALE_SECONDS
+        if interrupted:
             job['status'] = 'failed'
+            job['finished_at'] = now
             job['error'] = '服务重启，任务中断，请重新生成'
+            job['updated_at'] = now
 
 
 def _read_jobs_file():
@@ -66,23 +109,35 @@ def _read_jobs_file():
 
 
 def sync_jobs_from_disk():
-    """3 个实例共享 jobs.json：读取时把磁盘新状态合并进来（磁盘为准）。"""
-    disk = _read_jobs_file()
-    for jid, job in disk.items():
-        jobs[jid] = job
+    """Merge newer records from other WebUI processes, preserving local updates."""
+    for job_id, job in _read_jobs_file().items():
+        _merge_job(job_id, job)
+
+
+@contextmanager
+def _jobs_file_lock():
+    with JOBS_LOCK_FILE.open('a') as handle:
+        if fcntl is not None:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if fcntl is not None:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 async def save_jobs():
     async with save_lock:
-        # 先合并其他实例写入的状态，避免互相覆盖丢任务
-        disk = _read_jobs_file()
-        for jid, job in disk.items():
-            jobs[jid] = job
-        ordered = sorted(jobs.values(), key=lambda j: j.get('created_at', 0), reverse=True)
-        data = ordered[:MAX_STORED_JOBS]
-        tmp = JOBS_FILE.with_suffix('.tmp')
-        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
-        tmp.replace(JOBS_FILE)
+        with _jobs_file_lock():
+            sync_jobs_from_disk()
+            ordered = sorted(jobs.values(), key=lambda j: j.get('created_at', 0), reverse=True)
+            data = ordered[:MAX_STORED_JOBS]
+            tmp = JOBS_FILE.with_name(f'.jobs.{os.getpid()}.{uuid.uuid4().hex}.tmp')
+            try:
+                tmp.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+                os.replace(tmp, JOBS_FILE)
+            finally:
+                tmp.unlink(missing_ok=True)
 
 
 @app.on_event('startup')
@@ -90,6 +145,7 @@ async def startup():
     global client
     client = httpx.AsyncClient(timeout=httpx.Timeout(1800.0, connect=5.0))
     load_jobs()
+    await save_jobs()
 
 
 @app.on_event('shutdown')
@@ -111,7 +167,7 @@ async def status():
 
 
 def public_job(job):
-    return {k: v for k, v in job.items() if k not in ('glb_path',)}
+    return {k: v for k, v in job.items() if k not in ('glb_path', 'owner_pid')}
 
 
 def ensure_stl(glb_path):
@@ -143,6 +199,7 @@ async def run_job(job_id, steps, seed, face_count):
     job = jobs[job_id]
     job['status'] = 'running'
     job['started_at'] = time.time()
+    job['updated_at'] = job['started_at']
     await save_jobs()
     if job.get('mode') == 'multiview':
         files = {}
@@ -168,6 +225,7 @@ async def run_job(job_id, steps, seed, face_count):
                 result = response.json()
                 job['status'] = 'done'
                 job['finished_at'] = time.time()
+                job['updated_at'] = job['finished_at']
                 job['glb_path'] = result.get('output_path')
                 job['triangles'] = result.get('triangles')
                 job['elapsed_seconds'] = result.get('elapsed_seconds')
@@ -187,10 +245,12 @@ async def run_job(job_id, steps, seed, face_count):
             last_error = f'{type(exc).__name__}: {exc}'
             break
         job['retrying'] = attempt + 1
+        _touch(job)
         await save_jobs()
         await asyncio.sleep(10)
     job['status'] = 'failed'
     job['finished_at'] = time.time()
+    job['updated_at'] = job['finished_at']
     job['error'] = (last_error or '未知错误')[:500]
     await save_jobs()
 
@@ -220,6 +280,8 @@ async def generate(file: UploadFile = File(...),
         'id': job_id,
         'status': 'queued',
         'created_at': time.time(),
+        'updated_at': time.time(),
+        'owner_pid': os.getpid(),
         'image_name': file.filename or 'input.png',
         'ext': ext,
         'mode': 'single',
@@ -269,6 +331,8 @@ async def generate_mv(front: UploadFile = File(...),
         'id': job_id,
         'status': 'queued',
         'created_at': time.time(),
+        'updated_at': time.time(),
+        'owner_pid': os.getpid(),
         'image_name': view_names['front'],
         'mode': 'multiview',
         'views': views,
@@ -293,6 +357,7 @@ async def get_job(job_id: str):
 
 @app.post('/api/jobs/{job_id}/thumbnail')
 async def save_thumbnail(job_id: str, file: UploadFile = File(...)):
+    sync_jobs_from_disk()
     job = jobs.get(job_id)
     if not job:
         raise HTTPException(status_code=404, detail='任务不存在')
@@ -301,6 +366,7 @@ async def save_thumbnail(job_id: str, file: UploadFile = File(...)):
         raise HTTPException(status_code=413, detail='thumbnail too large')
     (THUMBS / f'{job_id}.png').write_bytes(data)
     job['has_thumb'] = True
+    _touch(job)
     await save_jobs()
     return {'ok': True}
 

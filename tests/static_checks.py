@@ -34,7 +34,8 @@ required = [
     'scripts/prepare_upstream.sh', 'scripts/install_cann.sh',
     'scripts/install_python_deps.sh', 'scripts/download_models.sh',
     'scripts/compile_and_verify.sh', 'scripts/install_services.sh',
-    'tools/dual8_acceptance.py', 'tools/verify_weights.py',
+    'tools/dual8_acceptance.py', 'tools/verify_weights.py', 'tools/reconcile_jobs.py',
+    'tests/webui_state_smoke.py',
     'docs/INSTALL.md', 'docs/API.md', 'docs/BENCHMARKS.md', 'docs/TROUBLESHOOTING.md',
     'benchmarks/raw/smoke-summary.json', 'benchmarks/raw/stress-8mv-summary.json',
 ]
